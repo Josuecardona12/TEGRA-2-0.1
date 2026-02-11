@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Órdenes de Producción</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f9;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .estado {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .proceso {
+            background: orange;
+        }
+
+        .terminado {
+            background: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📦 Órdenes de Producción</h1>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Estado</th>
+    </tr>
+
+    {% for orden in ordenes %}
+    <tr>
+        <td>{{ orden.id }}</td>
+        <td>{{ orden.producto }}</td>
+        <td>{{ orden.cantidad }}</td>
+
+        <td>
+            {% if orden.estado == "Proceso" %}
+                <span class="estado proceso">{{ orden.estado }}</span>
+            {% else %}
+                <span class="estado terminado">{{ orden.estado }}</span>
+            {% endif %}
+        </td>
+
+    </tr>
+    {% endfor %}
+
+</table>
+
+</bod
