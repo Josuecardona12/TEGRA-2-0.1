@@ -1,31 +1,249 @@
 {% extends "base.html" %}
+{% block content %}
 
-{% block contenido %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<h1 style="margin-bottom:20px;">Dashboard</h1>
+<style>
 
-<div class="cards">
+body{
+    background:#f4f6f9;
+}
 
-    <div class="card">
-        <h3>Total Órdenes</h3>
-        <p>{{ total_ordenes }}</p>
-    </div>
+/* GRID */
+.dashboard-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
+}
 
-    <div class="card">
-        <h3>Pendientes</h3>
-        <p>{{ pendientes }}</p>
-    </div>
+/* TARJETAS */
+.card-industrial{
+    background:white;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
 
-    <div class="card">
-        <h3>En Proceso</h3>
-        <p>{{ proceso }}</p>
-    </div>
+.card-industrial:hover{
+    transform:translateY(-5px);
+}
 
-    <div class="card">
-        <h3>Terminadas</h3>
-        <p>{{ terminadas }}</p>
-    </div>
+/* KPI */
+.kpi{
+    font-size:34px;
+    font-weight:bold;
+    color:#0d6efd;
+}
+
+/* ALERTAS */
+.alerta{
+    color:red;
+    font-weight:bold;
+    animation: parpadeo 1s infinite;
+}
+
+@keyframes parpadeo{
+    50%{opacity:0;}
+}
+
+/* SEMAFORO */
+.semaforo{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    margin:auto;
+    margin-bottom:10px;
+    box-shadow:0 0 20px rgba(0,0,0,0.2);
+}
+
+.verde{ background:#28a745; }
+.amarillo{ background:#ffc107; }
+.rojo{
+    background:#dc3545;
+    animation: parpadeo 1s infinite;
+}
+
+h1{
+    margin-bottom:25px;
+}
+
+</style>
+
+<h1>🏭 Panel Producción Industrial</h1>
+
+<div class="dashboard-grid">
+
+<!-- NOTIFICACIONES -->
+<div class="card-industrial">
+<h3>🔔 Notificaciones</h3>
+<ul id="notificaciones">
+<li>Sistema iniciado correctamente</li>
+</ul>
+</div>
+
+<!-- ESTADO PLANTA -->
+<div class="card-industrial">
+<h3>🏭 Estado Planta</h3>
+<p id="estadoPlanta">Operando</p>
+<p>Líneas activas: <span id="lineas">5</span></p>
+</div>
+
+<!-- SEMAFORO -->
+<div class="card-industrial">
+<h3>🚦 Semáforo Producción</h3>
+<div id="semaforoBox" class="semaforo verde"></div>
+<p id="textoSemaforo">Operación Normal</p>
+</div>
+
+<!-- PRODUCCION VIVA -->
+<div class="card-industrial">
+<h3>⚙️ Producción en Vivo</h3>
+<p>Producto: <span id="productoActual">---</span></p>
+<p>Producción: <span id="produccionActual">0</span></p>
+<p>Meta diaria: 2000</p>
+</div>
+
+<!-- DISEÑO -->
+<div class="card-industrial">
+<h3>🎨 Diseño Activo</h3>
+<p id="disenoActivo">---</p>
+</div>
+
+<!-- DEPARTAMENTOS -->
+<div class="card-industrial">
+<h3>👥 Departamentos</h3>
+<ul>
+<li>Planeación: Activo</li>
+<li>Diseño: Activo</li>
+<li>Sublimado: Activo</li>
+<li>Logística: Operando</li>
+<li>RH: Disponible</li>
+</ul>
+</div>
+
+<!-- KPI -->
+<div class="card-industrial">
+<h3>📊 KPI Producción</h3>
+
+<p>Eficiencia</p>
+<p class="kpi" id="kpiEficiencia">0%</p>
+
+<p>Calidad</p>
+<p class="kpi" id="kpiCalidad">0%</p>
+</div>
+
+<!-- ALERTAS -->
+<div class="card-industrial">
+<h3>🚨 Alertas</h3>
+<ul id="alertas"></ul>
+</div>
+
+<!-- GRAFICA -->
+<div class="card-industrial">
+<h3>📈 Producción por Estado</h3>
+<canvas id="graficaEstados"></canvas>
+</div>
 
 </div>
+
+<!-- SONIDO -->
+<audio id="sonidoNotificacion">
+<source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+<script>
+
+/* ===== GRAFICA ===== */
+let ctx = document.getElementById("graficaEstados").getContext("2d");
+
+let grafica = new Chart(ctx,{
+    type:"bar",
+    data:{
+        labels:["Pendiente","Proceso","Terminado"],
+        datasets:[{
+            label:"Órdenes",
+            data:[0,0,0]
+        }]
+    }
+});
+
+/* ===== TIEMPO REAL ===== */
+function actualizarDashboard(){
+
+fetch("/produccion/api/dashboard/")
+.then(res => res.json())
+.then(data => {
+
+    /* PRODUCCION */
+    document.getElementById("produccionActual").innerText = data.produccion;
+    document.getElementById("productoActual").innerText = data.producto;
+    document.getElementById("disenoActivo").innerText = data.diseno;
+
+    /* KPI */
+    document.getElementById("kpiEficiencia").innerText = data.eficiencia + "%";
+    document.getElementById("kpiCalidad").innerText = data.calidad + "%";
+
+    /* GRAFICA */
+    grafica.data.datasets[0].data = [
+        data.pendiente,
+        data.proceso,
+        data.terminado
+    ];
+    grafica.update();
+
+    /* ALERTAS */
+    let alertaBox = document.getElementById("alertas");
+    alertaBox.innerHTML = "";
+
+    if(data.pendiente > 5){
+        let li = document.createElement("li");
+        li.classList.add("alerta");
+        li.innerText = "⚠️ Retraso en producción";
+        alertaBox.appendChild(li);
+
+        document.getElementById("sonidoNotificacion").play();
+    }
+
+    /* NOTIFICACIONES */
+    if(data.nuevaOrden){
+        let lista = document.getElementById("notificaciones");
+        let li = document.createElement("li");
+        li.innerText = "Nueva orden recibida";
+        lista.prepend(li);
+
+        document.getElementById("sonidoNotificacion").play();
+    }
+
+    /* ===== SEMAFORO ===== */
+    let semaforo = document.getElementById("semaforoBox");
+    let textoSemaforo = document.getElementById("textoSemaforo");
+
+    semaforo.classList.remove("verde","amarillo","rojo");
+
+    if(data.semaforo === "Verde"){
+        semaforo.classList.add("verde");
+        textoSemaforo.innerText = "Operación Normal";
+    }
+
+    if(data.semaforo === "Amarillo"){
+        semaforo.classList.add("amarillo");
+        textoSemaforo.innerText = "Precaución";
+    }
+
+    if(data.semaforo === "Rojo"){
+        semaforo.classList.add("rojo");
+        textoSemaforo.innerText = "ALERTA PRODUCCIÓN";
+        document.getElementById("sonidoNotificacion").play();
+    }
+
+});
+}
+
+/* AUTO REFRESH */
+setInterval(actualizarDashboard,5000);
+actualizarDashboard();
+
+</script>
 
 {% endblock %}

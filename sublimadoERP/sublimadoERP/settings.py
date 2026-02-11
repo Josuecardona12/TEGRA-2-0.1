@@ -38,14 +38,26 @@ CSRF_TRUSTED_ORIGINS = [
 # Application definition
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    "produccion",
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    
+     "channels",
+    'produccion',
+    'inventario',
+    'planeacion',
+    'diseno',
+    'colorimetria',
+    'dashboard',
+    
+
+
 ]
+
+
 
 
 
@@ -79,6 +91,15 @@ TEMPLATES = [
 
 
 WSGI_APPLICATION = "sublimadoERP.wsgi.application"
+
+ASGI_APPLICATION = "sublimadoERP.asgi.application"
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
+}
+
 
 
 # Database
@@ -132,3 +153,5 @@ LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 LOGIN_REDIRECT_URL = '/produccion/'
 LOGOUT_REDIRECT_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/accounts/login/'

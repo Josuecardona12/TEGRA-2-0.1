@@ -1,6 +1,22 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
+from django.http import JsonResponse
 from .models import OrdenProduccion
+
+
+# =========================
+# FUNCION SEMAFORO INDUSTRIAL
+# =========================
+def calcular_semaforo(pendientes, proceso):
+
+    if pendientes > 10:
+        return "Rojo"
+
+    elif proceso > 5:
+        return "Amarillo"
+
+    return "Verde"
 
 
 # =========================
@@ -14,17 +30,58 @@ def dashboard(request):
     proceso = OrdenProduccion.objects.filter(estado="Proceso").count()
     terminadas = OrdenProduccion.objects.filter(estado="Terminado").count()
 
-    ordenes_recientes = OrdenProduccion.objects.all().order_by("-id")[:5]
+    # Semaforo automatico
+    semaforo = calcular_semaforo(pendientes, proceso)
 
-    context = {
+    estados = (
+        OrdenProduccion.objects
+        .values("estado")
+        .annotate(total=Count("id"))
+    )
+
+    labels = [e["estado"] for e in estados]
+    datos = [e["total"] for e in estados]
+
+    return render(request, "dashboard.html", {
         "total_ordenes": total_ordenes,
         "pendientes": pendientes,
         "proceso": proceso,
         "terminadas": terminadas,
-        "ordenes_recientes": ordenes_recientes
+        "labels": labels,
+        "datos": datos,
+        "semaforo": semaforo
+    })
+
+
+# =========================
+# API DASHBOARD TIEMPO REAL
+# =========================
+@login_required
+def api_dashboard(request):
+
+    total = OrdenProduccion.objects.count()
+    pendientes = OrdenProduccion.objects.filter(estado="Pendiente").count()
+    proceso = OrdenProduccion.objects.filter(estado="Proceso").count()
+    terminadas = OrdenProduccion.objects.filter(estado="Terminado").count()
+
+    semaforo = calcular_semaforo(pendientes, proceso)
+
+    ultima_orden = OrdenProduccion.objects.order_by("-id").first()
+
+    data = {
+        "produccion": total,
+        "producto": ultima_orden.producto if ultima_orden else "Sin datos",
+        "eficiencia": 95,
+        "calidad": 97,
+        "diseno": "Modelo Activo",
+        "pendiente": pendientes,
+        "proceso": proceso,
+        "terminado": terminadas,
+        "semaforo": semaforo,
+        "nuevaOrden": True if ultima_orden else False
     }
 
-    return render(request, "dashboard.html", context)
+    return JsonResponse(data)
 
 
 # =========================
