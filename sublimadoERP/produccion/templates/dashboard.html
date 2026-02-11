@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+<h1 style="margin-bottom:20px;">Dashboard</h1>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Órdenes</h3>
+        <p>{{ total_ordenes }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Pendientes</h3>
+        <p>{{ pendientes }}</p>
+    </div>
+
+    <div class="card">
+        <h3>En Proceso</h3>
+        <p>{{ proceso }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Terminadas</h3>
+        <p>{{ terminadas }}</p>
+    </div>
+
+</div>
+
+{% endblock %}

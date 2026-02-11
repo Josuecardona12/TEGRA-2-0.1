@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ERP Producción</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    height:100vh;
+    background:#2f4050;
+    color:white;
+    padding:20px;
+}
+
+.sidebar h2{
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:5px;
+}
+
+.sidebar a:hover{
+    background:#1c2833;
+}
+
+/* CONTENIDO */
+.main{
+    flex:1;
+    background:#f5f7fa;
+    padding:30px;
+}
+
+/* DASHBOARD CARDS */
+.cards{
+    display:flex;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    width:180px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card p{
+    font-size:28px;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>ERP Producción</h2>
+
+    <a href="{% url 'dashboard' %}">📊 Dashboard</a>
+    <a href="{% url 'lista_ordenes' %}">🏭 Producción</a>
+
+    <hr>
+
+    <a href="/admin/">⚙ Administración</a>
+    <a href="{% url 'logout' %}">🚪 Salir</a>
+
+</div>
+
+<div class="main">
+    {% block contenido %}
+    {% endblock %}
+</div>
+
+</body>
+</html>

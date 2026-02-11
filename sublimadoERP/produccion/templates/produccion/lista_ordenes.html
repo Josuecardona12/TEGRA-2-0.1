@@ -1,59 +1,14 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Órdenes de Producción</title>
+{% extends "base.html" %}
 
-    <style>
-        body {
-            font-family: Arial;
-            background-color: #f4f6f9;
-            padding: 20px;
-        }
+{% block contenido %}
 
-        h1 {
-            color: #333;
-        }
+<h1>Órdenes de Producción</h1>
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
+<a href="{% url 'crear_orden' %}" class="btn azul">
+    + Nueva Orden
+</a>
 
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background-color: #007bff;
-            color: white;
-        }
-
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        .estado {
-            padding: 5px 10px;
-            border-radius: 5px;
-            color: white;
-        }
-
-        .proceso {
-            background: orange;
-        }
-
-        .terminado {
-            background: green;
-        }
-    </style>
-</head>
-
-<body>
-
-<h1>📦 Órdenes de Producción</h1>
+<br><br>
 
 <table>
     <tr>
@@ -61,6 +16,7 @@
         <th>Producto</th>
         <th>Cantidad</th>
         <th>Estado</th>
+        <th>Acciones</th>
     </tr>
 
     {% for orden in ordenes %}
@@ -68,18 +24,15 @@
         <td>{{ orden.id }}</td>
         <td>{{ orden.producto }}</td>
         <td>{{ orden.cantidad }}</td>
+        <td>{{ orden.estado }}</td>
 
         <td>
-            {% if orden.estado == "Proceso" %}
-                <span class="estado proceso">{{ orden.estado }}</span>
-            {% else %}
-                <span class="estado terminado">{{ orden.estado }}</span>
-            {% endif %}
+            <a href="{% url 'editar_orden' orden.id %}" class="btn verde">Editar</a>
+            <a href="{% url 'eliminar_orden' orden.id %}" class="btn rojo">Eliminar</a>
         </td>
-
     </tr>
     {% endfor %}
 
 </table>
 
-</bod
+{% endblock %}
