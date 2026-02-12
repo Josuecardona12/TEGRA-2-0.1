@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import OrdenProduccion, Perfil
+from .models import OrdenProduccion, HistorialEscaneo
+
 
 admin.site.register(OrdenProduccion)
-admin.site.register(Perfil)
+admin.site.register(HistorialEscaneo)

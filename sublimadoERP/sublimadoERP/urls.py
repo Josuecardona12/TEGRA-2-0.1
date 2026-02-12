@@ -28,4 +28,7 @@ urlpatterns = [
     path('produccion/', include('produccion.urls')),
     path('inventario/', include('inventario.urls')),
     path('diseno/', include('diseno.urls')),
+    path("dashboard/", include("dashboard.urls")),
+    path('admin/', admin.site.urls),
+    path('produccion/', include('produccion.urls')),
 ]

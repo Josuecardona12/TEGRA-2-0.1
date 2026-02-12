@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.http import JsonResponse
 from .models import OrdenProduccion
+import random
 
 
 # =========================
@@ -12,7 +13,6 @@ def calcular_semaforo(pendientes, proceso):
 
     if pendientes > 10:
         return "Rojo"
-
     elif proceso > 5:
         return "Amarillo"
 
@@ -30,7 +30,6 @@ def dashboard(request):
     proceso = OrdenProduccion.objects.filter(estado="Proceso").count()
     terminadas = OrdenProduccion.objects.filter(estado="Terminado").count()
 
-    # Semaforo automatico
     semaforo = calcular_semaforo(pendientes, proceso)
 
     estados = (
@@ -59,29 +58,59 @@ def dashboard(request):
 @login_required
 def api_dashboard(request):
 
-    total = OrdenProduccion.objects.count()
-    pendientes = OrdenProduccion.objects.filter(estado="Pendiente").count()
-    proceso = OrdenProduccion.objects.filter(estado="Proceso").count()
-    terminadas = OrdenProduccion.objects.filter(estado="Terminado").count()
+    ordenes = OrdenProduccion.objects.all()
 
-    semaforo = calcular_semaforo(pendientes, proceso)
+    pendiente = ordenes.filter(estado="Pendiente").count()
+    proceso = ordenes.filter(estado="Proceso").count()
+    terminado = ordenes.filter(estado="Terminado").count()
 
-    ultima_orden = OrdenProduccion.objects.order_by("-id").first()
+    # ===== KPI SIMULADOS =====
+    eficiencia = random.randint(70, 98)
+    calidad = random.randint(80, 99)
+
+    # ===== Orden activa =====
+    orden_activa = ordenes.filter(estado="Proceso").first()
+
+    producto = orden_activa.producto if orden_activa else "Sin Producción"
+
+    # ===== Semáforo =====
+    semaforo = calcular_semaforo(pendiente, proceso)
 
     data = {
-        "produccion": total,
-        "producto": ultima_orden.producto if ultima_orden else "Sin datos",
-        "eficiencia": 95,
-        "calidad": 97,
-        "diseno": "Modelo Activo",
-        "pendiente": pendientes,
+        "produccion": proceso,
+        "producto": str(producto),
+
+        "pendiente": pendiente,
         "proceso": proceso,
-        "terminado": terminadas,
+        "terminado": terminado,
+
+        "eficiencia": eficiencia,
+        "calidad": calidad,
+
         "semaforo": semaforo,
-        "nuevaOrden": True if ultima_orden else False
+
+        "nuevaOrden": random.choice([True, False]),
+        "progresoLinea": random.randint(40, 100)
     }
 
     return JsonResponse(data)
+
+
+# =========================
+# ESCANEAR ORDEN (CODIGO BARRAS)
+# =========================
+@login_required
+def escanear_orden(request, codigo):
+
+    orden = get_object_or_404(OrdenProduccion, id=codigo)
+
+    orden.estado = "Proceso"
+    orden.save()
+
+    return JsonResponse({
+        "mensaje": "Orden actualizada",
+        "orden": orden.producto
+    })
 
 
 # =========================
@@ -153,3 +182,79 @@ def eliminar_orden(request, id):
     orden.delete()
 
     return redirect("lista_ordenes")
+
+
+# =========================
+# KANBAN PRODUCCION
+# =========================
+@login_required
+def kanban_produccion(request):
+
+    pendientes = OrdenProduccion.objects.filter(estado="Pendiente")
+    proceso = OrdenProduccion.objects.filter(estado="Proceso")
+    terminado = OrdenProduccion.objects.filter(estado="Terminado")
+
+    return render(request, "produccion/kanban.html", {
+        "pendientes": pendientes,
+        "proceso": proceso,
+        "terminado": terminado
+    })
+
+
+# =========================
+# CAMBIAR ESTADO DESDE KANBAN
+# =========================
+@login_required
+def cambiar_estado(request, id, estado):
+
+    orden = get_object_or_404(OrdenProduccion, id=id)
+    orden.estado = estado
+    orden.save()
+
+    return redirect("/produccion/kanban/")
+
+
+
+@login_required
+def escanear_orden(request):
+
+    codigo = request.POST.get("codigo")
+
+    try:
+        orden = OrdenProduccion.objects.get(id=codigo)
+
+        # Cambiar estado industrial
+        orden.estado = "Proceso"
+        orden.save()
+
+        # Guardar historial
+        HistorialEscaneo.objects.create(
+            orden=orden,
+            usuario=request.user,
+            accion="Orden escaneada y enviada a Producción"
+        )
+
+        return JsonResponse({
+            "success": True,
+            "mensaje": "Orden enviada a Producción",
+            "producto": orden.producto
+        })
+
+    except OrdenProduccion.DoesNotExist:
+        return JsonResponse({
+            "success": False,
+            "mensaje": "Orden no encontrada"
+        })
+
+@login_required
+def historial_escaneos(request):
+
+    historial = HistorialEscaneo.objects.select_related("orden","usuario").order_by("-fecha")
+
+    return render(request,"produccion/historial.html",{
+        "historial": historial
+    })
+
+def vista_scanner(request):
+    return render(request, "escaner.html")
+     

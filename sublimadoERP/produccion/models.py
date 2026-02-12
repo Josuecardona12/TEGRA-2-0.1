@@ -39,3 +39,13 @@ class Perfil(models.Model):
 
     def __str__(self):
         return self.user.username
+
+class HistorialEscaneo(models.Model):
+
+    orden = models.ForeignKey(OrdenProduccion, on_delete=models.CASCADE)
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE)
+    accion = models.CharField(max_length=100)
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.orden.producto} - {self.accion}"        

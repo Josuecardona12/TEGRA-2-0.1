@@ -12,7 +12,7 @@ from django.core.asgi import get_asgi_application
 from channels.auth import AuthMiddlewareStack
 import produccion.routing
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "sublimadoERP.settings")
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'sublimadoERP.settings')
 
 application = ProtocolTypeRouter({
     "http": get_asgi_application(),
@@ -22,3 +22,4 @@ application = ProtocolTypeRouter({
         )
     ),
 })
+

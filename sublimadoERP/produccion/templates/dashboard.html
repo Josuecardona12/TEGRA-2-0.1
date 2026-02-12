@@ -5,243 +5,323 @@
 
 <style>
 
+/* ===== INDUSTRIAL DARK TESLA / POWERBI ===== */
+
 body{
-    background:#f4f6f9;
+    background:#0b1120;
+    color:#e5e7eb;
+    font-family:'Segoe UI',sans-serif;
 }
 
-/* GRID */
+.titulo-dashboard{
+    font-size:34px;
+    font-weight:600;
+    margin-bottom:30px;
+    color:#38bdf8;
+    letter-spacing:1px;
+}
+
 .dashboard-grid{
     display:grid;
-    grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
-    gap:20px;
+    grid-template-columns: repeat(auto-fit,minmax(340px,1fr));
+    gap:28px;
 }
 
-/* TARJETAS */
 .card-industrial{
-    background:white;
-    border-radius:14px;
-    padding:20px;
-    box-shadow:0 5px 15px rgba(0,0,0,0.08);
-    transition:0.3s;
+    background:linear-gradient(145deg,#1e293b,#0f172a);
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 0 25px rgba(0,0,0,0.7);
+    transition:0.4s;
 }
 
 .card-industrial:hover{
-    transform:translateY(-5px);
+    transform:scale(1.02);
 }
 
-/* KPI */
+.card-industrial h3{
+    color:#38bdf8;
+    margin-bottom:15px;
+}
+
 .kpi{
-    font-size:34px;
+    font-size:48px;
     font-weight:bold;
-    color:#0d6efd;
+    color:#22c55e;
 }
 
-/* ALERTAS */
-.alerta{
-    color:red;
-    font-weight:bold;
-    animation: parpadeo 1s infinite;
+.barra-progreso{
+    width:100%;
+    height:10px;
+    background:#334155;
+    border-radius:12px;
+    overflow:hidden;
 }
 
-@keyframes parpadeo{
-    50%{opacity:0;}
+.progreso{
+    height:100%;
+    background:linear-gradient(90deg,#38bdf8,#22c55e);
+    width:0%;
+    transition:1s;
 }
 
-/* SEMAFORO */
 .semaforo{
-    width:80px;
-    height:80px;
+    width:110px;
+    height:110px;
     border-radius:50%;
     margin:auto;
-    margin-bottom:10px;
-    box-shadow:0 0 20px rgba(0,0,0,0.2);
+    box-shadow:0 0 30px rgba(255,255,255,0.3);
 }
 
-.verde{ background:#28a745; }
-.amarillo{ background:#ffc107; }
+.verde{ background:#22c55e; }
+.amarillo{ background:#facc15; }
 .rojo{
-    background:#dc3545;
-    animation: parpadeo 1s infinite;
+    background:#ef4444;
+    animation:blink 1s infinite;
 }
 
-h1{
-    margin-bottom:25px;
+@keyframes blink{
+    50%{opacity:0.4;}
+}
+
+.alerta{
+    color:#ef4444;
+    font-weight:bold;
+}
+
+.linea-bar{
+    width:100%;
+    height:16px;
+    background:#334155;
+    border-radius:12px;
+    margin-top:10px;
+    overflow:hidden;
+}
+
+.linea-fill{
+    height:100%;
+    background:#38bdf8;
+    width:0%;
+    transition:1s;
+}
+
+.scanner-box{
+    text-align:center;
+    padding:10px;
+    border:2px dashed #38bdf8;
+    border-radius:10px;
+}
+
+input.scanner{
+    background:#0f172a;
+    border:none;
+    color:white;
+    font-size:18px;
+    text-align:center;
+    width:100%;
+    outline:none;
 }
 
 </style>
 
-<h1>🏭 Panel Producción Industrial</h1>
+<h1 class="titulo-dashboard">🏭 MES Industrial Producción</h1>
 
 <div class="dashboard-grid">
 
-<!-- NOTIFICACIONES -->
 <div class="card-industrial">
-<h3>🔔 Notificaciones</h3>
-<ul id="notificaciones">
-<li>Sistema iniciado correctamente</li>
-</ul>
+<h3>⚙ Producción en Vivo</h3>
+<p>Producto: <strong id="productoActual">---</strong></p>
+<p>Producción: <strong id="produccionActual">0</strong></p>
+<p>Meta: 2000</p>
 </div>
 
-<!-- ESTADO PLANTA -->
-<div class="card-industrial">
-<h3>🏭 Estado Planta</h3>
-<p id="estadoPlanta">Operando</p>
-<p>Líneas activas: <span id="lineas">5</span></p>
-</div>
-
-<!-- SEMAFORO -->
-<div class="card-industrial">
-<h3>🚦 Semáforo Producción</h3>
+<div class="card-industrial" style="text-align:center;">
+<h3>🚦 Estado Planta</h3>
 <div id="semaforoBox" class="semaforo verde"></div>
 <p id="textoSemaforo">Operación Normal</p>
 </div>
 
-<!-- PRODUCCION VIVA -->
 <div class="card-industrial">
-<h3>⚙️ Producción en Vivo</h3>
-<p>Producto: <span id="productoActual">---</span></p>
-<p>Producción: <span id="produccionActual">0</span></p>
-<p>Meta diaria: 2000</p>
-</div>
-
-<!-- DISEÑO -->
-<div class="card-industrial">
-<h3>🎨 Diseño Activo</h3>
-<p id="disenoActivo">---</p>
-</div>
-
-<!-- DEPARTAMENTOS -->
-<div class="card-industrial">
-<h3>👥 Departamentos</h3>
-<ul>
-<li>Planeación: Activo</li>
-<li>Diseño: Activo</li>
-<li>Sublimado: Activo</li>
-<li>Logística: Operando</li>
-<li>RH: Disponible</li>
-</ul>
-</div>
-
-<!-- KPI -->
-<div class="card-industrial">
-<h3>📊 KPI Producción</h3>
-
-<p>Eficiencia</p>
+<h3>📊 Eficiencia</h3>
 <p class="kpi" id="kpiEficiencia">0%</p>
-
-<p>Calidad</p>
-<p class="kpi" id="kpiCalidad">0%</p>
+<div class="barra-progreso">
+<div id="barraEficiencia" class="progreso"></div>
+</div>
 </div>
 
-<!-- ALERTAS -->
+<div class="card-industrial">
+<h3>⭐ Calidad</h3>
+<p class="kpi" id="kpiCalidad">0%</p>
+<div class="barra-progreso">
+<div id="barraCalidad" class="progreso"></div>
+</div>
+</div>
+
+<div class="card-industrial">
+<h3>🏭 OEE Planta</h3>
+<p class="kpi" id="oee">0%</p>
+</div>
+
+<div class="card-industrial">
+<h3>🧵 Tracking Línea Producción</h3>
+<p>Línea Sublimado</p>
+<div class="linea-bar">
+<div id="lineaProduccion" class="linea-fill"></div>
+</div>
+</div>
+
+<div class="card-industrial">
+<h3>📦 Escaneo Orden</h3>
+
+<div class="scanner-box">
+<input class="scanner" id="scannerInput"
+placeholder="Escanear código...">
+</div>
+
+<p id="ordenEscaneada"></p>
+</div>
+
 <div class="card-industrial">
 <h3>🚨 Alertas</h3>
 <ul id="alertas"></ul>
 </div>
 
-<!-- GRAFICA -->
 <div class="card-industrial">
-<h3>📈 Producción por Estado</h3>
+<h3>📈 Estados Órdenes</h3>
 <canvas id="graficaEstados"></canvas>
 </div>
 
 </div>
 
-<!-- SONIDO -->
 <audio id="sonidoNotificacion">
 <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
 </audio>
 
 <script>
 
-/* ===== GRAFICA ===== */
-let ctx = document.getElementById("graficaEstados").getContext("2d");
+/* ===== CSRF ===== */
+function getCookie(name){
+    let cookieValue=null;
+    if(document.cookie){
+        document.cookie.split(";").forEach(c=>{
+            let cookie=c.trim();
+            if(cookie.startsWith(name+"=")){
+                cookieValue=decodeURIComponent(cookie.substring(name.length+1));
+            }
+        });
+    }
+    return cookieValue;
+}
 
-let grafica = new Chart(ctx,{
-    type:"bar",
+/* ===== GRAFICA ===== */
+let ctx=document.getElementById("graficaEstados").getContext("2d");
+
+let grafica=new Chart(ctx,{
+    type:"doughnut",
     data:{
         labels:["Pendiente","Proceso","Terminado"],
         datasets:[{
-            label:"Órdenes",
-            data:[0,0,0]
+            data:[0,0,0],
+            backgroundColor:["#ef4444","#facc15","#22c55e"]
         }]
     }
 });
 
-/* ===== TIEMPO REAL ===== */
+/* ===== SCANNER INDUSTRIAL ===== */
+document.getElementById("scannerInput")
+.addEventListener("keypress",function(e){
+
+    if(e.key==="Enter"){
+
+        let codigo=this.value.trim();
+        if(!codigo) return;
+
+        fetch("/produccion/api/escanear/",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded",
+                "X-CSRFToken":getCookie("csrftoken")
+            },
+            body:"codigo="+codigo
+        })
+        .then(res=>res.json())
+        .then(data=>{
+            document.getElementById("ordenEscaneada").innerText=data.mensaje;
+            document.getElementById("sonidoNotificacion").play();
+            this.value="";
+        });
+
+    }
+
+});
+
+/* AUTOFOCUS PLANTA */
+setInterval(()=>{
+    document.getElementById("scannerInput").focus();
+},2000);
+
+/* ===== DASHBOARD TIEMPO REAL ===== */
 function actualizarDashboard(){
 
 fetch("/produccion/api/dashboard/")
-.then(res => res.json())
-.then(data => {
+.then(res=>res.json())
+.then(data=>{
 
-    /* PRODUCCION */
-    document.getElementById("produccionActual").innerText = data.produccion;
-    document.getElementById("productoActual").innerText = data.producto;
-    document.getElementById("disenoActivo").innerText = data.diseno;
+    document.getElementById("produccionActual").innerText=data.produccion;
+    document.getElementById("productoActual").innerText=data.producto;
 
-    /* KPI */
-    document.getElementById("kpiEficiencia").innerText = data.eficiencia + "%";
-    document.getElementById("kpiCalidad").innerText = data.calidad + "%";
+    document.getElementById("kpiEficiencia").innerText=data.eficiencia+"%";
+    document.getElementById("barraEficiencia").style.width=data.eficiencia+"%";
 
-    /* GRAFICA */
-    grafica.data.datasets[0].data = [
+    document.getElementById("kpiCalidad").innerText=data.calidad+"%";
+    document.getElementById("barraCalidad").style.width=data.calidad+"%";
+
+    let oee=Math.round((data.eficiencia*data.calidad)/100);
+    document.getElementById("oee").innerText=oee+"%";
+
+    document.getElementById("lineaProduccion").style.width=data.progresoLinea+"%";
+
+    grafica.data.datasets[0].data=[
         data.pendiente,
         data.proceso,
         data.terminado
     ];
     grafica.update();
 
-    /* ALERTAS */
-    let alertaBox = document.getElementById("alertas");
-    alertaBox.innerHTML = "";
+    let box=document.getElementById("alertas");
+    box.innerHTML="";
 
-    if(data.pendiente > 5){
-        let li = document.createElement("li");
+    if(data.pendiente>5){
+        let li=document.createElement("li");
         li.classList.add("alerta");
-        li.innerText = "⚠️ Retraso en producción";
-        alertaBox.appendChild(li);
-
-        document.getElementById("sonidoNotificacion").play();
+        li.innerText="Retraso producción";
+        box.appendChild(li);
     }
 
-    /* NOTIFICACIONES */
-    if(data.nuevaOrden){
-        let lista = document.getElementById("notificaciones");
-        let li = document.createElement("li");
-        li.innerText = "Nueva orden recibida";
-        lista.prepend(li);
-
-        document.getElementById("sonidoNotificacion").play();
-    }
-
-    /* ===== SEMAFORO ===== */
-    let semaforo = document.getElementById("semaforoBox");
-    let textoSemaforo = document.getElementById("textoSemaforo");
+    let semaforo=document.getElementById("semaforoBox");
+    let texto=document.getElementById("textoSemaforo");
 
     semaforo.classList.remove("verde","amarillo","rojo");
 
-    if(data.semaforo === "Verde"){
+    if(data.semaforo==="Verde"){
         semaforo.classList.add("verde");
-        textoSemaforo.innerText = "Operación Normal";
+        texto.innerText="Operación Normal";
     }
 
-    if(data.semaforo === "Amarillo"){
+    if(data.semaforo==="Amarillo"){
         semaforo.classList.add("amarillo");
-        textoSemaforo.innerText = "Precaución";
+        texto.innerText="Precaución";
     }
 
-    if(data.semaforo === "Rojo"){
+    if(data.semaforo==="Rojo"){
         semaforo.classList.add("rojo");
-        textoSemaforo.innerText = "ALERTA PRODUCCIÓN";
-        document.getElementById("sonidoNotificacion").play();
+        texto.innerText="ALERTA PRODUCCIÓN";
     }
 
 });
 }
 
-/* AUTO REFRESH */
-setInterval(actualizarDashboard,5000);
+setInterval(actualizarDashboard,3000);
 actualizarDashboard();
 
 </script>
