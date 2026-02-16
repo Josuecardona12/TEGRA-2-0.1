@@ -5,7 +5,9 @@ from app.services import orden_service
 from app.schemas.orden_schema import OrdenCreate, OrdenResponse
 from typing import List
 
-router = APIRouter(prefix="/orden", tags=["Ordenes"])
+router = APIRouter(prefix="/ordenes", tags=["Ordenes"])
+
+
 
 
 @router.post("/", response_model=OrdenResponse)
