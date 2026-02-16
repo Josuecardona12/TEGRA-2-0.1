@@ -1,225 +1,218 @@
 import { useEffect, useState } from "react";
 import "./Ordenes.css";
 
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 
-import {
-  DndContext,
-  closestCenter,
-} from "@dnd-kit/core";
-
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-
-import { CSS } from "@dnd-kit/utilities";
-
-const API_URL = "https://refactored-space-system-4jw4vj4gwv6725x59-8000.app.github.dev";
-
-function Ordenes() {
+export default function DashboardOrdenes() {
   const [ordenes, setOrdenes] = useState([]);
-  const [vistaKanban, setVistaKanban] = useState(false);
-  const [modoOscuro, setModoOscuro] = useState(true);
   const [mostrarModal, setMostrarModal] = useState(false);
+  const [ordenEditando, setOrdenEditando] = useState(null);
 
   const [formOrden, setFormOrden] = useState({
-    codigo: "",
+    cliente: "",
     producto: "",
-    area: "Corte",
-    responsable: "",
-    turno: "Mañana",
-    estado: "produccion",
+    cantidad: "",
+    estado: "Pendiente"
   });
+
+  // ==============================
+  // OBTENER ORDENES
+  // ==============================
+  const obtenerOrdenes = async () => {
+    try {
+      const res = await fetch("http://localhost:8000/ordenes");
+      const data = await res.json();
+      setOrdenes(data);
+    } catch (error) {
+      console.error("Error obteniendo órdenes:", error);
+    }
+  };
 
   useEffect(() => {
     obtenerOrdenes();
+
+    const interval = setInterval(() => {
+      obtenerOrdenes();
+    }, 5000); // refresco automático cada 5 segundos
+
+    return () => clearInterval(interval);
   }, []);
 
-  const obtenerOrdenes = () => {
-    fetch(`${API_URL}/ordenes/`)
-      .then(res => res.json())
-      .then(data => setOrdenes(Array.isArray(data) ? data : []))
-      .catch(() => setOrdenes([]));
-  };
-
-  const guardarOrden = (e) => {
+  // ==============================
+  // CREAR / EDITAR ORDEN
+  // ==============================
+  const guardarOrden = async (e) => {
     e.preventDefault();
-    const ahora = new Date();
 
-    fetch(`${API_URL}/ordenes/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...formOrden,
-        fecha: ahora.toISOString(),
-        hora: ahora.toLocaleTimeString(),
-      }),
-    }).then(() => {
+    const metodo = ordenEditando ? "PUT" : "POST";
+    const url = ordenEditando
+      ? `http://localhost:8000/ordenes/${ordenEditando.id}`
+      : "http://localhost:8000/ordenes";
+
+    try {
+      await fetch(url, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formOrden)
+      });
+
       setMostrarModal(false);
+      setOrdenEditando(null);
+      setFormOrden({
+        cliente: "",
+        producto: "",
+        cantidad: "",
+        estado: "Pendiente"
+      });
+
       obtenerOrdenes();
-    });
+    } catch (error) {
+      console.error("Error guardando orden:", error);
+    }
   };
 
-  const cambiarEstado = (orden, nuevoEstado) => {
-    fetch(`${API_URL}/ordenes/${orden.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...orden, estado: nuevoEstado }),
-    }).then(() => obtenerOrdenes());
+  // ==============================
+  // EDITAR
+  // ==============================
+  const editarOrden = (orden) => {
+    setOrdenEditando(orden);
+    setFormOrden(orden);
+    setMostrarModal(true);
   };
 
-  const eliminarOrden = (id) => {
-    fetch(`${API_URL}/ordenes/${id}`, { method: "DELETE" })
-      .then(() => obtenerOrdenes());
+  // ==============================
+  // ELIMINAR
+  // ==============================
+  const eliminarOrden = async (id) => {
+    if (!window.confirm("¿Eliminar esta orden?")) return;
+
+    try {
+      await fetch(`http://localhost:8000/ordenes/${id}`, {
+        method: "DELETE"
+      });
+
+      obtenerOrdenes();
+    } catch (error) {
+      console.error("Error eliminando orden:", error);
+    }
   };
-
-  const dataGrafica = [
-    { name: "Producción", cantidad: ordenes.filter(o => o.estado === "produccion").length },
-    { name: "Pausado", cantidad: ordenes.filter(o => o.estado === "pausado").length },
-    { name: "Completado", cantidad: ordenes.filter(o => o.estado === "completado").length },
-    { name: "Logística", cantidad: ordenes.filter(o => o.estado === "logistica").length },
-  ];
-
-  function SortableItem({ id, orden }) {
-    const { attributes, listeners, setNodeRef, transform, transition } =
-      useSortable({ id });
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-    };
-
-    return (
-      <div
-        ref={setNodeRef}
-        style={style}
-        {...attributes}
-        {...listeners}
-        className="kanban-card"
-      >
-        <strong>{orden.codigo}</strong>
-        <p>{orden.producto}</p>
-        <span>{orden.turno}</span>
-      </div>
-    );
-  }
 
   return (
-    <div className={`erp-wrapper ${modoOscuro ? "dark" : "light"}`}>
+    <div className="dashboard">
+      <h1>Órdenes de Producción</h1>
 
-      <div className="erp-container">
+      <button className="btn-nueva" onClick={() => setMostrarModal(true)}>
+        + Nueva Orden
+      </button>
 
-        <div className="header">
-          <h1>📊 ERP Producción</h1>
-          <div className="header-buttons">
-            <button onClick={() => setModoOscuro(!modoOscuro)}>
-              {modoOscuro ? "☀ Claro" : "🌙 Oscuro"}
-            </button>
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ordenes.map((orden) => (
+            <tr key={orden.id}>
+              <td>{orden.cliente}</td>
+              <td>{orden.producto}</td>
+              <td>{orden.cantidad}</td>
+              <td>{orden.estado}</td>
+              <td>
+                <button
+                  className="btn-editar"
+                  onClick={() => editarOrden(orden)}
+                >
+                  Editar
+                </button>
 
-            <button onClick={() => setVistaKanban(!vistaKanban)}>
-              {vistaKanban ? "Vista Tabla" : "Vista Kanban"}
-            </button>
-
-            <button className="btn-principal" onClick={() => setMostrarModal(true)}>
-              + Nueva Orden
-            </button>
-          </div>
-        </div>
-
-        <div className="kpis">
-          {dataGrafica.map((item, i) => (
-            <div key={i} className="card">
-              <h3>{item.name}</h3>
-              <p>{item.cantidad}</p>
-            </div>
+                <button
+                  className="btn-eliminar"
+                  onClick={() => eliminarOrden(orden.id)}
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
           ))}
-        </div>
+        </tbody>
+      </table>
 
-        <div className="grafica-container">
-          <ResponsiveContainer width="100%" height={320}>
-            <BarChart data={dataGrafica}>
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="cantidad" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      {/* ==========================
+          MODAL
+      ========================== */}
+      {mostrarModal && (
+        <div className="modal">
+          <div className="modal-content">
+            <h2>{ordenEditando ? "Editar Orden" : "Nueva Orden"}</h2>
 
-        {!vistaKanban && (
-          <div className="tabla-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Código</th>
-                  <th>Producto</th>
-                  <th>Área</th>
-                  <th>Turno</th>
-                  <th>Hora</th>
-                  <th>Estado</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {ordenes.map((orden) => (
-                  <tr key={orden.id}>
-                    <td>{orden.codigo}</td>
-                    <td>{orden.producto}</td>
-                    <td>{orden.area}</td>
-                    <td>{orden.turno}</td>
-                    <td>{orden.hora}</td>
-                    <td>{orden.estado}</td>
-                    <td>
-                      <button onClick={() => eliminarOrden(orden.id)}>🗑</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <form onSubmit={guardarOrden}>
+              <input
+                type="text"
+                placeholder="Cliente"
+                value={formOrden.cliente}
+                onChange={(e) =>
+                  setFormOrden({ ...formOrden, cliente: e.target.value })
+                }
+                required
+              />
+
+              <input
+                type="text"
+                placeholder="Producto"
+                value={formOrden.producto}
+                onChange={(e) =>
+                  setFormOrden({ ...formOrden, producto: e.target.value })
+                }
+                required
+              />
+
+              <input
+                type="number"
+                placeholder="Cantidad"
+                value={formOrden.cantidad}
+                onChange={(e) =>
+                  setFormOrden({ ...formOrden, cantidad: e.target.value })
+                }
+                required
+              />
+
+              <select
+                value={formOrden.estado}
+                onChange={(e) =>
+                  setFormOrden({ ...formOrden, estado: e.target.value })
+                }
+              >
+                <option>Pendiente</option>
+                <option>En Producción</option>
+                <option>Finalizado</option>
+              </select>
+
+              <div className="modal-buttons">
+                <button type="submit" className="btn-guardar">
+                  {ordenEditando ? "Actualizar" : "Guardar"}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-cancelar"
+                  onClick={() => {
+                    setMostrarModal(false);
+                    setOrdenEditando(null);
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
           </div>
-        )}
-
-        {vistaKanban && (
-          <DndContext collisionDetection={closestCenter}>
-            <div className="kanban">
-              {["produccion", "pausado", "completado", "logistica"].map((estado) => (
-                <div key={estado} className="kanban-column">
-                  <h3>{estado.toUpperCase()}</h3>
-
-                  <SortableContext
-                    items={ordenes
-                      .filter(o => o.estado === estado)
-                      .map(o => o.id.toString())}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {ordenes
-                      .filter(o => o.estado === estado)
-                      .map((orden) => (
-                        <SortableItem
-                          key={orden.id}
-                          id={orden.id.toString()}
-                          orden={orden}
-                        />
-                      ))}
-                  </SortableContext>
-                </div>
-              ))}
-            </div>
-          </DndContext>
-        )}
-
-      </div>
+        </div>
+      )}
     </div>
   );
 }
-
-export default Ordenes;
